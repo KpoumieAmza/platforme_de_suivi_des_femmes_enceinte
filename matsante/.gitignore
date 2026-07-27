@@ -1,0 +1,35 @@
+# Environnement virtuel Python
+venv/
+env/
+.venv/
+
+# Fichiers Python compiles
+__pycache__/
+*.pyc
+*.pyo
+
+# Base de donnees locale (contient des donnees de patientes -- ne doit jamais etre partagee/versionnee)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs (peuvent contenir des numeros de telephone et messages de patientes)
+*.log
+sms_log.txt
+
+# Variables d'environnement / identifiants (Twilio, SMS Gateway...)
+.env
+.env.local
+
+# Fichiers systeme
+.DS_Store
+Thumbs.db
+
+# Editeurs
+.vscode/
+.idea/
+*.swp
+
+# ngrok
+ngrok.exe
+ngrok

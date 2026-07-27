@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi Santé Maternelle — Tableau de bord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F7F5;
+    --surface: #FFFFFF;
+    --brand: #1F6F6B;
+    --brand-dark: #164F4C;
+    --text: #16241F;
+    --muted: #5B6B66;
+    --border: #E1E6E3;
+    --risk-eleve: #C0392B;
+    --risk-eleve-bg: #FBEAE8;
+    --risk-moyen: #C9800A;
+    --risk-moyen-bg: #FCF1DE;
+    --risk-faible: #2F855A;
+    --risk-faible-bg: #E7F3ED;
+    --risk-neutre: #7A8A85;
+    --risk-neutre-bg: #EEF1F0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    background: var(--brand-dark);
+    color: white;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  header .brand .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #6FD8A8;
+    box-shadow: 0 0 0 4px rgba(111,216,168,0.25);
+  }
+
+  header h1 {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 19px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  header .sub {
+    font-size: 13px;
+    color: #BFD9D6;
+    margin-top: 2px;
+  }
+
+  header .meta {
+    font-size: 13px;
+    color: #BFD9D6;
+    text-align: right;
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .stat-card .label {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .stat-card .value {
+    font-family: 'Manrope', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 6px;
+    color: var(--brand-dark);
+  }
+
+  .stat-card.alert .value { color: var(--risk-eleve); }
+
+  section {
+    margin-bottom: 36px;
+  }
+
+  section h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand-dark);
+    margin: 0 0 12px 2px;
+  }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .row .bar {
+    width: 6px;
+    align-self: stretch;
+    border-radius: 4px 0 0 4px;
+    margin-right: 2px;
+  }
+
+  .row-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    flex: 1;
+  }
+
+  .row .name {
+    font-weight: 700;
+    font-size: 14.5px;
+    min-width: 150px;
+  }
+
+  .row .detail {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .row .phone {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  .badge.eleve { background: var(--risk-eleve-bg); color: var(--risk-eleve); }
+  .badge.eleve::before { background: var(--risk-eleve); }
+  .badge.moyen { background: var(--risk-moyen-bg); color: var(--risk-moyen); }
+  .badge.moyen::before { background: var(--risk-moyen); }
+  .badge.faible { background: var(--risk-faible-bg); color: var(--risk-faible); }
+  .badge.faible::before { background: var(--risk-faible); }
+  .badge.routine, .badge.aucun, .badge.indetermine {
+    background: var(--risk-neutre-bg); color: var(--risk-neutre);
+  }
+  .badge.routine::before, .badge.aucun::before, .badge.indetermine::before { background: var(--risk-neutre); }
+
+  .row.eleve .bar { background: var(--risk-eleve); }
+  .row.moyen .bar { background: var(--risk-moyen); }
+  .row.faible .bar { background: var(--risk-faible); }
+  .row.routine .bar, .row.aucun .bar, .row.indetermine .bar { background: var(--risk-neutre); }
+
+  .empty {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .time {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .refresh-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  @media (max-width: 560px) {
+    .row { flex-direction: column; align-items: stretch; padding: 14px; }
+    .row .bar { display: none; }
+    .time { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <h1>Suivi Santé Maternelle</h1>
+      <div class="sub">Tableau de bord — centre de santé partenaire</div>
+    </div>
+  </div>
+  <div class="meta" id="horloge"></div>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Patientes suivies</div>
+      <div class="value" id="stat-patientes">—</div>
+    </div>
+    <div class="stat-card alert">
+      <div class="label">Alertes aujourd'hui</div>
+      <div class="value" id="stat-alertes-jour">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Alertes au total</div>
+      <div class="value" id="stat-alertes-total">—</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Alertes récentes</h2>
+    <div class="card-list" id="liste-alertes">
+      <div class="empty">Chargement…</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Patientes suivies</h2>
+    <div class="card-list" id="liste-patientes">
+      <div class="empty">Chargement…</div>
+    </div>
+  </section>
+
+  <div class="refresh-note">Actualisation automatique toutes les 15 secondes</div>
+</main>
+
+<script>
+  // Adresse de l'API. En local, laisse tel quel. Pour un usage a distance,
+  // remplace par l'adresse ngrok/hebergement du backend.
+  const API_BASE = window.location.origin;
+
+  const LABELS_RISQUE = {
+    eleve: "Risque élevé",
+    moyen: "Risque moyen",
+    faible: "Risque faible",
+    routine: "Routine",
+    aucun: "Aucun signal",
+    indetermine: "À vérifier",
+  };
+
+  function labelRisque(niveau) {
+    return LABELS_RISQUE[niveau] || niveau || "Aucun signal";
+  }
+
+  function classeRisque(niveau) {
+    return ["eleve", "moyen", "faible", "routine", "indetermine"].includes(niveau) ? niveau : "aucun";
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso + (iso.endsWith("Z") ? "" : "Z"));
+    return d.toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function majHorloge() {
+    document.getElementById("horloge").textContent =
+      new Date().toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  }
+
+  async function chargerResume() {
+    try {
+      const r = await fetch(`${API_BASE}/dashboard-data/resume`);
+      const d = await r.json();
+      document.getElementById("stat-patientes").textContent = d.total_patientes;
+      document.getElementById("stat-alertes-jour").textContent = d.alertes_aujourdhui;
+      document.getElementById("stat-alertes-total").textContent = d.total_alertes;
+    } catch (e) {
+      console.error("Erreur resume:", e);
+    }
+  }
+
+  async function chargerAlertes() {
+    const conteneur = document.getElementById("liste-alertes");
+    try {
+      const r = await fetch(`${API_BASE}/dashboard-data/alertes`);
+      const alertes = await r.json();
+
+      if (alertes.length === 0) {
+        conteneur.innerHTML = `<div class="empty">Aucune alerte pour le moment.</div>`;
+        return;
+      }
+
+      conteneur.innerHTML = alertes.slice(0, 20).map(a => {
+        const classe = classeRisque("eleve"); // toutes les alertes sont de niveau eleve par definition
+        return `
+          <div class="row ${classe}">
+            <div class="bar"></div>
+            <div class="row-content">
+              <span class="name">${a.patiente_nom}</span>
+              <span class="badge ${classe}">${a.libelle}</span>
+              <span class="detail">${a.patiente_semaines_grossesse} semaines de grossesse</span>
+              <span class="phone">${a.patiente_telephone}</span>
+              <span class="time">${formatDate(a.date_envoi)}</span>
+            </div>
+          </div>`;
+      }).join("");
+    } catch (e) {
+      conteneur.innerHTML = `<div class="empty">Impossible de charger les alertes. Le serveur est-il lancé ?</div>`;
+      console.error("Erreur alertes:", e);
+    }
+  }
+
+  async function chargerPatientes() {
+    const conteneur = document.getElementById("liste-patientes");
+    try {
+      const r = await fetch(`${API_BASE}/dashboard-data/patientes`);
+      const patientes = await r.json();
+
+      if (patientes.length === 0) {
+        conteneur.innerHTML = `<div class="empty">Aucune patiente inscrite pour le moment.</div>`;
+        return;
+      }
+
+      conteneur.innerHTML = patientes.map(p => {
+        const classe = classeRisque(p.dernier_niveau_risque);
+        const contact = p.contact_confiance
+          ? `<span class="detail" title="Contact de confiance">👤 ${p.contact_confiance}</span>`
+          : "";
+        return `
+          <div class="row ${classe}">
+            <div class="bar"></div>
+            <div class="row-content">
+              <span class="name">${p.nom}</span>
+              <span class="badge ${classe}">${labelRisque(p.dernier_niveau_risque)}</span>
+              <span class="detail">${p.semaines_grossesse} semaines de grossesse</span>
+              <span class="phone">${p.numero_telephone}</span>
+              ${contact}
+              <span class="time">${p.dernier_symptome_date ? "dernier signal : " + formatDate(p.dernier_symptome_date) : "aucun signal reçu"}</span>
+            </div>
+          </div>`;
+      }).join("");
+    } catch (e) {
+      conteneur.innerHTML = `<div class="empty">Impossible de charger les patientes. Le serveur est-il lancé ?</div>`;
+      console.error("Erreur patientes:", e);
+    }
+  }
+
+  function chargerTout() {
+    chargerResume();
+    chargerAlertes();
+    chargerPatientes();
+  }
+
+  majHorloge();
+  chargerTout();
+  setInterval(majHorloge, 30000);
+  setInterval(chargerTout, 15000);
+</script>
+
+</body>
+</html>

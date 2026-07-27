@@ -1,0 +1,53 @@
+{
+  "version": "0.1",
+  "note": "Arbre de decision a valider et enrichir avec un professionnel de sante du centre partenaire.",
+  "regles": [
+    {
+      "id": "saignement",
+      "mots_cles": ["saignement", "saigne", "sang qui coule", "perte de sang", "je saigne"],
+      "niveau_risque": "eleve",
+      "libelle": "Saignement vaginal",
+      "message_patiente": "Ce que vous decrivez peut etre serieux. Rendez-vous au centre de sante DES MAINTENANT, ou demandez a quelqu'un de vous y accompagner. Une alerte a ete envoyee au centre.",
+      "alerte_centre": true
+    },
+    {
+      "id": "maux_de_tete_vision",
+      "mots_cles": ["mal a la tete", "maux de tete", "vision trouble", "je vois flou", "tete qui tourne fort"],
+      "niveau_risque": "eleve",
+      "libelle": "Maux de tete severes avec troubles de la vision (suspicion pre-eclampsie)",
+      "message_patiente": "Ces signes peuvent etre graves pendant la grossesse. Rendez-vous au centre de sante des que possible. Une alerte a ete envoyee au centre.",
+      "alerte_centre": true
+    },
+    {
+      "id": "absence_mouvements",
+      "mots_cles": ["bebe ne bouge plus", "plus de mouvement", "il ne bouge pas", "elle ne bouge pas"],
+      "niveau_risque": "eleve",
+      "libelle": "Absence de mouvements foetaux",
+      "message_patiente": "L'absence de mouvements du bebe doit etre verifiee rapidement. Rendez-vous au centre de sante des maintenant. Une alerte a ete envoyee au centre.",
+      "alerte_centre": true
+    },
+    {
+      "id": "fievre",
+      "mots_cles": ["fievre", "chaud", "je chauffe", "temperature"],
+      "niveau_risque": "moyen",
+      "libelle": "Fievre",
+      "message_patiente": "Reposez-vous et buvez de l'eau. Si la fievre continue plus de 24h ou augmente, contactez le centre de sante. Nous reviendrons vers vous demain pour prendre des nouvelles.",
+      "alerte_centre": false,
+      "relance_heures": 24
+    },
+    {
+      "id": "douleurs_legeres",
+      "mots_cles": ["douleur au ventre", "mal au ventre", "ca tire un peu", "petite douleur"],
+      "niveau_risque": "faible",
+      "libelle": "Douleurs abdominales legeres",
+      "message_patiente": "C'est souvent normal pendant la grossesse. Reposez-vous. Si la douleur devient forte ou ne part pas, contactez le centre de sante.",
+      "alerte_centre": false
+    }
+  ],
+  "reponse_par_defaut": {
+    "niveau_risque": "indetermine",
+    "message_patiente": "Merci pour votre message. Nous n'avons pas bien compris le symptome decrit. Pouvez-vous decrire plus simplement ce que vous ressentez ? En cas de doute ou d'urgence, rendez-vous directement au centre de sante.",
+    "alerte_centre": false
+  },
+  "calendrier_consultations_semaines": [8, 16, 24, 28, 32, 36, 38, 40]
+}
