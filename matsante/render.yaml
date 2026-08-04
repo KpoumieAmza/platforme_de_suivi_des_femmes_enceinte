@@ -1,0 +1,30 @@
+# Configuration de deploiement pour Render.com (offre gratuite).
+# Ce fichier permet a Render de detecter automatiquement comment construire
+# et lancer l'application quand on connecte le depot GitHub du projet.
+#
+# Les variables marquees "sync: false" doivent etre saisies manuellement
+# dans le tableau de bord Render (jamais dans ce fichier, pour ne pas
+# exposer d'identifiants sensibles).
+
+services:
+  - type: web
+    name: matsante-api
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # URL de connexion Supabase (postgresql://...)
+      - key: SMS_MODE
+        value: reel          # ou "android", ou vide pour rester en simulation
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+      - key: NUMERO_CENTRE_SANTE
+        sync: false

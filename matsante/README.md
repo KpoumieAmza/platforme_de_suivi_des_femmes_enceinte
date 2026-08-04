@@ -303,6 +303,73 @@ ton PC), il faudra héberger le backend quelque part (voir la section stack
 technologique du document technique) — pour l'instant, c'est prévu pour un
 usage local pendant le développement et les démonstrations.
 
+## Hébergement (gratuit) — pour ne plus dépendre de ton PC ni de ngrok
+
+Jusqu'ici, tout tournait sur ton ordinateur avec ngrok comme tunnel temporaire.
+Cette section permet d'héberger le projet en continu, gratuitement, avec une
+adresse fixe (qui ne change plus à chaque redémarrage).
+
+### 1. Créer la base de données (Supabase — gratuit)
+
+1. Va sur https://supabase.com et crée un compte gratuit
+2. Crée un nouveau projet (choisis une région proche, ex: Europe)
+3. Une fois créé, va dans **Project Settings → Database**
+4. Copie l'**URI de connexion** (Connection string), qui ressemble à :
+   ```
+   postgresql://postgres:[TON-MOT-DE-PASSE]@db.xxxxxxxx.supabase.co:5432/postgres
+   ```
+   (remplace `[TON-MOT-DE-PASSE]` par le mot de passe choisi à la création du projet)
+
+### 2. Mettre le code sur GitHub
+
+Si ce n'est pas déjà fait : crée un dépôt GitHub (gratuit) et pousse le contenu
+de ce dossier dedans. Le `.gitignore` fourni protège déjà tes données
+sensibles (base locale, logs, identifiants).
+
+### 3. Héberger le backend (Render — gratuit)
+
+1. Va sur https://render.com et crée un compte gratuit (tu peux te connecter avec GitHub)
+2. **New → Web Service**, puis connecte ton dépôt GitHub
+3. Render devrait détecter automatiquement `render.yaml` et pré-remplir la
+   configuration (build command, start command). Sinon, renseigne à la main :
+   - **Build Command** : `pip install -r requirements.txt`
+   - **Start Command** : `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+4. Choisis le plan **Free**
+5. Dans l'onglet **Environment**, ajoute toutes les variables nécessaires :
+   ```
+   DATABASE_URL          = (l'URI Supabase copiee a l'etape 1)
+   SMS_MODE               = reel
+   TWILIO_ACCOUNT_SID      = ...
+   TWILIO_AUTH_TOKEN        = ...
+   TWILIO_FROM_NUMBER        = ...
+   TWILIO_WHATSAPP_FROM       = +14155238886
+   NUMERO_CENTRE_SANTE          = +237XXXXXXXXX
+   ```
+6. Clique sur **Create Web Service** — le premier déploiement prend quelques minutes
+
+### 4. Récupérer l'adresse permanente
+
+Une fois déployé, Render te donne une adresse fixe du type :
+```
+https://matsante-api.onrender.com
+```
+
+- Le tableau de bord est accessible à : `https://matsante-api.onrender.com/dashboard/`
+- Le webhook Twilio devient : `https://matsante-api.onrender.com/sms/twilio-webhook`
+
+**Mets à jour le champ webhook dans Twilio avec cette adresse** (à la place de
+l'adresse ngrok) — cette fois, plus besoin de la changer à chaque session, et
+plus besoin de laisser ton PC allumé.
+
+### ⚠️ Limite du plan gratuit Render à connaître
+
+Le plan gratuit met le service "en veille" après 15 minutes sans requête, et
+met 30-60 secondes à se réveiller au message suivant. Pour un vrai pilote
+avec des alertes urgentes, ça peut devenir un problème — dans ce cas, le
+plan payant le plus bas de Render (quelques dollars/mois) supprime cette
+limite. À garder en tête pour la discussion avec le centre sur un éventuel
+petit budget.
+
 ## Prochaines étapes techniques
 
 1. Enrichir `decision_tree.json` avec le professionnel de santé du centre
